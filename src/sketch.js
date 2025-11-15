@@ -5,5 +5,5 @@ function setup() {
   createCanvas(Cwidth, Cheight);
 }
 function draw() {
-  background(200);
+  background(0);
 }

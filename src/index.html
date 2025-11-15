@@ -1,14 +1,65 @@
 <!doctype html>
 <html lang="en">
     <head>
-        <script src="https://cdn.jsdelivr.net/npm/p5@2.0.5/lib/p5.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/p5.sound@0.2.0/dist/p5.sound.min.js"></script>
-
+        <!--<script src="https://cdn.jsdelivr.net/npm/p5@2.0.5/lib/p5.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/p5.sound@0.2.0/dist/p5.sound.min.js"></script>-->
+        <title>P5:Sand!</title>
         <link rel="stylesheet" type="text/css" href="./style.css" />
         <meta charset="utf-8" />
     </head>
     <body>
         <main></main>
+        <script>
+          const original = {
+            log: console.log,
+            warn: console.warn,
+            error: console.error,
+            info: console.info,
+            debug: console.debug
+          };
+        
+          function send(type, args) {
+            fetch("/client-log", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                type,
+                message: args.map(a => typeof a === "string" ? a : JSON.stringify(a)),
+                timestamp: Date.now()
+              })
+            }).catch(() => {});
+          }
+        
+          console.log = (...args) => {
+            original.log.apply(console, args);
+            send("log", args);
+          };
+        
+          console.warn = (...args) => {
+            original.warn.apply(console, args);
+            send("warn", args);
+          };
+        
+          console.error = (...args) => {
+            original.error.apply(console, args);
+            send("error", args);
+          };
+        
+          console.info = (...args) => {
+            original.info.apply(console, args);
+            send("info", args);
+          };
+        
+          console.debug = (...args) => {
+            original.debug.apply(console, args);
+            send("debug", args);
+          };
+        </script>
+        <script>
+          const evt = new EventSource("/reload");
+          evt.onmessage = () => location.reload();
+        </script>
+        <script src="./p5.js"></script>
         <script src="./sketch.js"></script>
     </body>
 </html>
